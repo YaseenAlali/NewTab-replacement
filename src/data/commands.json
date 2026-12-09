@@ -1,0 +1,104 @@
+{
+    "commands": [
+        {
+            "command": "youtube",
+            "url": "https://www.youtube.com",
+            "canHaveArguments": true
+        },
+        {
+            "command": "google",
+            "url": "https://www.google.com/",
+            "canHaveArguments": true
+        },
+        {
+            "command": "facebook",
+            "url": "https://www.facebook.com/",
+            "canHaveArguments": false
+        },
+        {
+            "command": "gmail",
+            "url": "https://mail.google.com/mail",
+            "canHaveArguments": false
+        },
+        {
+            "command": "whatsapp",
+            "url": "https://web.whatsapp.com/",
+            "canHaveArguments": false
+        },
+        {
+            "command": "git",
+            "url": "https://github.com/",
+            "canHaveArguments": false
+        },
+        {
+            "command": "bitbucket",
+            "url": "https://bitbucket.org/",
+            "canHaveArguments": false
+        },
+        {
+            "command": "linkedin",
+            "url": "https://www.linkedin.com/",
+            "canHaveArguments": false
+        },
+        {
+            "command": "chatgpt",
+            "url": "https://chat.openai.com/",
+            "canHaveArguments": false
+        },
+        {
+            "command": "torrent",
+            "url": "https://www.1377x.to/",
+            "canHaveArguments": true
+        },
+        {
+            "command": "anime",
+            "url": "https://nyaa.si/",
+            "canHaveArguments": true
+        },
+        {
+            "command": "gitme",
+            "url": "https://github.com/YaseenAlali",
+            "canHaveArguments": false
+        },
+        {
+            "command": "nas status",
+            "nas": true
+        },
+        {
+            "command": "nas start jellyfin",
+            "nas": true
+        },
+        {
+            "command": "nas start sonarr",
+            "nas": true
+        },
+        {
+            "command": "nas start qbittorrent",
+            "nas": true
+        },
+        {
+            "command": "nas stop jellyfin",
+            "nas": true
+        },
+        {
+            "command": "nas stop sonarr",
+            "nas": true
+        },
+        {
+            "command": "nas stop qbittorrent",
+            "nas": true
+        },
+        {
+            "command": "queue",
+            "nas": true
+        },
+        {
+            "command": "pending",
+            "nas": true
+        },
+        {
+            "command": "tonight",
+            "nas": true
+        }
+    ]
+}
