@@ -7,6 +7,9 @@ import { Terminal } from './components/Terminal.jsx';
 import { SideMenu } from './components/SideMenu.jsx';
 import { STYLES, StylePicker, randomStyle } from './components/StylePicker.jsx';
 
+// Reduced-motion users get the still poster instead of the looping video.
+const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 // A picked style is remembered (selectedImageId); otherwise every new tab gets a random one.
 const initialStyle = () => STYLES.find((s) => s.id === Number(load('selectedImageId', null))) || randomStyle();
 
@@ -40,7 +43,21 @@ export const App = () => {
         </header>
         <Terminal />
         <div class="stage">
-          <img class="picture" src={style.src} alt={style.alias} />
+          {REDUCED_MOTION ? (
+            <img class="picture" src={style.poster} alt={style.alias} />
+          ) : (
+            <video
+              class="picture"
+              key={style.id}
+              src={style.src}
+              poster={style.poster}
+              aria-label={style.alias}
+              autoplay
+              loop
+              muted
+              playsinline
+            />
+          )}
           <nav class="shortcuts">
             <ul>
               {shortcuts.map((s) => (

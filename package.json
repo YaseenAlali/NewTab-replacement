@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "test": "vitest run",
-    "images": "mkdir -p public/images && cp -n ~/homepage/public/images/*.gif public/images/",
+    "images": "bash scripts/images.sh",
     "server": "go build -o .build/newtab-server server/main.go"
   },
   "dependencies": {

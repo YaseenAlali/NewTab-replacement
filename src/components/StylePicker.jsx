@@ -24,7 +24,7 @@ export const StylePicker = ({ current, onPick, onRandom, onClose }) => {
               class={`style-tile${s.id === current.id ? ' selected' : ''}`}
               onClick={() => onPick(s)}
             >
-              <img src={s.src} alt="" loading="lazy" />
+              <img src={s.poster} alt="" loading="lazy" />
               <span>{s.alias}</span>
             </button>
           ))}

@@ -5,10 +5,10 @@ import { ServicesPanel } from './ServicesPanel.jsx';
 import { TonightPanel } from './TonightPanel.jsx';
 
 // Left column. The arrow folds the whole menu; each entry toggles its panel below the list.
-// Menu and Tonight start open unless closed last time; Services only fetches while open.
+// The menu remembers being folded; Tonight starts closed in every tab (not saved). Services only fetches while open.
 export const SideMenu = ({ onStyle, grams, setGrams }) => {
   const [open, setOpen] = useStored('extraOptionsOpen', true);
-  const [tonight, setTonight] = useStored('showTonight', true);
+  const [tonight, setTonight] = useState(false);
   const [services, setServices] = useState(false);
   const [gold, setGold] = useState(false);
 

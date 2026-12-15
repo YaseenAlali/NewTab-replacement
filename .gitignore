@@ -1,5 +1,5 @@
 node_modules/
 dist/
 .build/
-# 28 MB of GIFs, copied from ~/homepage by `npm run images`
+# Background videos + posters (~9 MB), made from the GIFs in ~/homepage by `npm run images`
 public/images/
