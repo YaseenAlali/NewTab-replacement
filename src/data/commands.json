@@ -99,6 +99,14 @@
         {
             "command": "tonight",
             "nas": true
+        },
+        {
+            "command": "notes",
+            "nas": true
+        },
+        {
+            "command": "note",
+            "nas": true
         }
     ]
 }

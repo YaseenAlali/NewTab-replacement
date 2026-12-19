@@ -3,6 +3,7 @@
 //	/nas/*     reverse proxy to controlSite on the NAS (prefix stripped), so the page needs no CORS.
 //	/api/gold  24k gold price per gram in JOD from MetalpriceAPI, cached in memory for 9 h.
 //	           The key comes from env GOLD_API_KEY, never from the bundle.
+//	/api/notes the terminal's scratchpad: one "YYYY-MM-DD text" line per note in -notes.
 //	/*         files from -dir; unknown paths fall back to index.html.
 //
 // Build: go build -o .build/newtab-server server/main.go
@@ -15,6 +16,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"mime"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
@@ -36,6 +38,8 @@ func main() {
 	addr := flag.String("addr", "127.0.0.1:5000", "listen address")
 	dir := flag.String("dir", "dist", "built page directory")
 	nas := flag.String("nas", "http://192.168.1.2:8080", "controlSite base URL")
+	home, _ := os.UserHomeDir()
+	notesFile := flag.String("notes", filepath.Join(home, "Documents", "notes.txt"), "scratchpad file")
 	flag.Parse()
 
 	target, err := url.Parse(*nas)
@@ -49,6 +53,10 @@ func main() {
 	mux := http.NewServeMux()
 	mux.Handle("/nas/", nasProxy(target))
 	mux.Handle("GET /api/gold", &gold{key: os.Getenv("GOLD_API_KEY"), client: &http.Client{Timeout: 10 * time.Second}})
+	n := &notes{file: *notesFile}
+	mux.HandleFunc("GET /api/notes", n.list)
+	mux.HandleFunc("POST /api/notes", n.change(addNote))
+	mux.HandleFunc("POST /api/notes/done", n.change(removeNote))
 	mux.Handle("/", spa(*dir))
 
 	srv := &http.Server{Addr: *addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second}
@@ -157,6 +165,132 @@ func (g *gold) fetch() (float64, error) {
 		return 0, errors.New("gold API: no " + goldCurrency + "XAU rate")
 	}
 	return perOunce / gramsPerOunce, nil
+}
+
+const (
+	maxNoteLen   = 500 // characters
+	maxNotesFile = 1 << 20
+)
+
+var errNoteChanged = errors.New("the notes changed in the meantime; run notes again")
+
+// notes is a plain text file, one note per line, so it can also be edited by hand.
+type notes struct {
+	file string
+	mu   sync.Mutex
+}
+
+type noteReq struct {
+	N    int    `json:"n"` // done: 1-based line, as listed
+	Text string `json:"text"`
+}
+
+func (n *notes) read() ([]string, error) {
+	f, err := os.Open(n.file)
+	if errors.Is(err, os.ErrNotExist) {
+		return []string{}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	b, err := io.ReadAll(io.LimitReader(f, maxNotesFile+1))
+	if err != nil {
+		return nil, err
+	}
+	if len(b) > maxNotesFile { // never write back a cut-off copy
+		return nil, errors.New("notes file is over 1 MB")
+	}
+	lines := []string{}
+	for l := range strings.Lines(string(b)) {
+		if l = strings.TrimSpace(l); l != "" {
+			lines = append(lines, l)
+		}
+	}
+	return lines, nil
+}
+
+// write replaces the file atomically, keeping its permissions (new files are private).
+func (n *notes) write(lines []string) error {
+	mode := os.FileMode(0o600)
+	if st, err := os.Stat(n.file); err == nil {
+		mode = st.Mode().Perm()
+	}
+	f, err := os.CreateTemp(filepath.Dir(n.file), ".notes-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(f.Name())
+	for _, l := range lines {
+		fmt.Fprintln(f, l)
+	}
+	if err := errors.Join(f.Chmod(mode), f.Sync(), f.Close()); err != nil {
+		return err
+	}
+	return os.Rename(f.Name(), n.file)
+}
+
+func addNote(lines []string, q noteReq) ([]string, error) {
+	text := strings.Join(strings.Fields(q.Text), " ") // one line
+	if text == "" || len([]rune(text)) > maxNoteLen {
+		return nil, fmt.Errorf("a note needs 1 to %d characters", maxNoteLen)
+	}
+	return append(lines, time.Now().Format("2006-01-02")+" "+text), nil
+}
+
+// removeNote needs the number and the full line, so an edit in between can't remove the wrong note.
+func removeNote(lines []string, q noteReq) ([]string, error) {
+	if q.N < 1 || q.N > len(lines) || lines[q.N-1] != q.Text {
+		return nil, errNoteChanged
+	}
+	return append(lines[:q.N-1:q.N-1], lines[q.N:]...), nil
+}
+
+func (n *notes) list(w http.ResponseWriter, _ *http.Request) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	lines, err := n.read()
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, lines)
+}
+
+func (n *notes) change(edit func([]string, noteReq) ([]string, error)) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Another website can't send JSON here without a CORS preflight, which this server never allows.
+		if t, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type")); t != "application/json" {
+			writeJSON(w, http.StatusUnsupportedMediaType, map[string]string{"error": "send application/json"})
+			return
+		}
+		var q noteReq
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8<<10)).Decode(&q); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad JSON"})
+			return
+		}
+		n.mu.Lock()
+		defer n.mu.Unlock()
+		lines, err := n.read()
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			return
+		}
+		lines, err = edit(lines, q)
+		if err != nil {
+			code := http.StatusBadRequest
+			if errors.Is(err, errNoteChanged) {
+				code = http.StatusConflict
+			}
+			writeJSON(w, code, map[string]string{"error": err.Error()})
+			return
+		}
+		if err := n.write(lines); err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, lines)
+	}
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

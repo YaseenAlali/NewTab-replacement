@@ -16,10 +16,11 @@ Vite + Preact page plus a stdlib Go server. Same features and look as `~/homepag
 | `src/components/` | `Terminal`, `Clock`, `Gold` (value + grams panel), `SideMenu`, `StylePicker`, `ServicesPanel`, `TonightPanel` |
 | `src/lib/nasApi.js` | Every controlSite call (through `/nas`) |
 | `src/lib/nasCommands.js` | Terminal NAS commands and the Tonight model (pure, tested) |
+| `src/lib/noteCommands.js` | Scratchpad commands `note <text>`, `notes`, `note done <n>` (tested) |
 | `src/lib/commands.js` | URL commands and autocomplete |
 | `src/lib/store.js` | localStorage helpers |
 | `src/data/*.json` | Commands, shortcuts, picture styles (from `~/homepage/src/Resources`) |
-| `server/main.go` | Static server + `/nas` proxy + `/api/gold` |
+| `server/main.go` | Static server + `/nas` proxy + `/api/gold` + `/api/notes` (scratchpad in `~/Documents/notes.txt`, `-notes` to change; POSTs must be JSON, so other websites can't write to it) |
 | `public/images/` | Backgrounds as looping VP9 `.webm` + still `.webp` posters (~9 MB, gitignored), made by `npm run images` (`scripts/images.sh`, ffmpeg) from the original GIFs in `~/homepage/public/images` (28 MB). Keep those GIFs somewhere if `~/homepage` is ever deleted: `bash scripts/images.sh <dir>` |
 | `scripts/images.sh` | GIF → WebM + poster conversion; skips files already up to date |
 

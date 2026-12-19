@@ -1,8 +1,9 @@
 import { useRef, useState } from 'preact/hooks';
 import { parseNasCommand } from '../lib/nasCommands.js';
+import { parseNoteCommand } from '../lib/noteCommands.js';
 import { suggest, urlFor } from '../lib/commands.js';
 
-// Prompt + autocomplete + output. URL commands navigate; NAS commands print below.
+// Prompt + autocomplete + output. URL commands navigate; NAS and note commands print below.
 // Tab completes the first suggestion, Enter runs. Start/stop asks y/n before anything is sent.
 export const Terminal = () => {
   const [text, setText] = useState('');
@@ -35,9 +36,10 @@ export const Terminal = () => {
     }
     if (!cmd) return;
     if (cmd.toLowerCase() === 'clear') return setOutput([]);
-    const nas = parseNasCommand(cmd.split(/\s+/));
+    const words = cmd.split(/\s+/);
+    const nas = parseNoteCommand(words) ?? parseNasCommand(words);
     if (nas) {
-      if (busy) setOutput((prev) => [...prev, 'busy: wait for the previous NAS command']);
+      if (busy) setOutput((prev) => [...prev, 'busy: wait for the previous command']);
       else if (nas.lines) setOutput([`$ ${cmd}`, ...nas.lines]);
       else if (nas.confirm) {
         setConfirm({ question: nas.confirm, run: nas.run });
@@ -47,7 +49,7 @@ export const Terminal = () => {
     }
     const url = urlFor(cmd);
     if (url) window.location.href = url;
-    else setOutput([`$ ${cmd}`, 'unknown command (try: nas)']);
+    else setOutput([`$ ${cmd}`, 'unknown command (try: nas, note)']);
   };
 
   const onKeyDown = (e) => {
