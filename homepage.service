@@ -1,0 +1,16 @@
+[Unit]
+Description=NewTab page server
+After=network.target
+
+[Service]
+Type=simple
+User=cow
+WorkingDirectory=/home/cow/Source/automations/NAS/newtab
+EnvironmentFile=/home/cow/.config/newtab/newtab.env
+ExecStart=/usr/local/bin/newtab-server -addr 127.0.0.1:5000 -dir /home/cow/Source/automations/NAS/newtab/dist
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+

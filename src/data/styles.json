@@ -1,0 +1,44 @@
+{
+    "images": [
+        {
+            "id": 1,
+            "src": "/images/asci.webm",
+            "poster": "/images/asci.webp",
+            "main": "#092900",
+            "secondary": "#030303",
+            "alias" : "Asci Art"
+        },
+        {
+            "id": 2,
+            "src": "/images/elec.webm",
+            "poster": "/images/elec.webp",
+            "main": "#45060c",
+            "secondary": "#030303",
+            "alias" : "Electro"
+        },
+        {
+            "id": 3,
+            "src": "/images/oblivion.webm",
+            "poster": "/images/oblivion.webp",
+            "main": "#8f8078 ",
+            "secondary": "#37382f",
+            "alias" : "Oblivion Comfy House View"
+        },
+        {
+            "id": 4,
+            "src": "/images/sitting.webm",
+            "poster": "/images/sitting.webp",
+            "main": "#273f66",
+            "secondary": "#2c2f33",
+            "alias" : "Sitting on Desktop"
+        },
+        {
+            "id": 5,
+            "src": "/images/techno.webm",
+            "poster": "/images/techno.webp",
+            "main": "#000000",
+            "secondary": "#176e30",
+            "alias" : "Techno Terminal"
+        }
+    ]
+}

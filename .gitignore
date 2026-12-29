@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.build/
+# Background videos + posters (~9 MB), made from the GIFs in ~/homepage by `npm run images`
+public/images/
